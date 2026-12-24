@@ -1,0 +1,10 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "strategy": "recursive",
+  "chunks": 437,
+  "dimensions": 384,
+  "seconds_this_run": 163.5,
+  "model_limit": 512,
+  "max_tokens": 447,
+  "too_long": []
+}

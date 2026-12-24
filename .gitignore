@@ -18,3 +18,10 @@ __pycache__/
 /data/xbrl/
 /data/bench/
 /data/ground_truth/
+
+# RAG extension: generated files
+data/chunks/
+data/embed_cache/
+data/llm_cache/
+data/index/
+logs/

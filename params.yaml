@@ -98,3 +98,21 @@ xbrl:
   label_map: config/label_map.yaml
   fuzzy_cutoff: 0.88                # how close a label must be for a fuzzy match
   statements: [income, comprehensive_income, balance, cash_flows]
+
+# --- RAG extension ---
+chunk:
+  max_tokens: 350
+  min_tokens: 80
+  recursive_chars: 1200
+  recursive_overlap: 150
+
+llm:
+  mode: record                 # replay = cache only, offline
+  provider: openai
+  models: {}                   # chosen when we build the answering service
+  embed:
+    open: BAAI/bge-small-en-v1.5
+  prices: {}                   # USD per 1M tokens [in, out]
+
+budget:
+  usd_cap_total: 5.0
