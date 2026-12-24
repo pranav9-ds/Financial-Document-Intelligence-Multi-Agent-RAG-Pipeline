@@ -1,9 +1,9 @@
 {
   "model": "BAAI/bge-small-en-v1.5",
   "strategy": "block",
-  "chunks": 494,
+  "chunks": 493,
   "dimensions": 384,
-  "seconds_this_run": 157.3,
+  "seconds_this_run": 22.6,
   "model_limit": 512,
   "max_tokens": 390,
   "too_long": []

@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -32,6 +33,7 @@ ITEM_SECTION = re.compile(r"^Item \d{1,2}[A-C]?$")
 SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
 WORD_OR_NUMBER = re.compile(r"[A-Za-z]+|\d+|[^\sA-Za-z\d]")
 NEVER = re.compile(r"(?!)")
+YEAR_OR_DATE = re.compile(r"\b(19|20)\d{2}\b|\b(January|February|March|April|May|June|July|August|September|October|November|December)\b")
 SCALE_NAMES = {1e3: "thousands", 1e6: "millions", 1e9: "billions"}
 
 
@@ -86,29 +88,96 @@ def row_text(row: list) -> str:
     return " | ".join(" ".join(str(c or "").split()) for c in row)
 
 
-def table_parts(table: dict, caption: str, budget: int) -> list[str]:
-    """Render a table as text; split by rows, repeating caption and header rows in every part."""
-    rows = table["raw_cells"]
+def is_header_row(row: list) -> bool:
+    """A row with no label that holds years, dates or only words: a column header, not data."""
+    cells = [" ".join(str(c or "").split()) for c in row]
+    if cells[0] or not any(cells):
+        return False
+    return all(not re.search(r"\d", c) or YEAR_OR_DATE.search(c) for c in cells if c)
+
+
+def table_parts(table: dict, caption: str, budget: int, footer: re.Pattern = NEVER) -> list[str]:
+    """Render a table as text; split by rows, repeating caption and header rows in every part.
+
+    Some tables stack one block per year, each with its own header. A part always repeats the
+    header its rows belong to, otherwise 2024 numbers would sit under a 2025 heading.
+    """
+    rows = [r for r in table["raw_cells"] if not footer.search(row_text(r))]
+    if not rows:
+        return []
     kinds = table.get("row_kinds") or []
     n_head = 0
     while n_head < len(rows) - 1 and n_head < len(kinds) and kinds[n_head] == "header":
         n_head += 1
     n_head = n_head or 1
     unit = SCALE_NAMES.get((table.get("scale") or {}).get("money"))
-    head = [caption] if caption else []
+    top = [caption] if caption else []
     if unit:
-        head.append(f"(dollar amounts in {unit} unless noted)")
-    head += [row_text(r) for r in rows[:n_head]]
-    parts, body = [], []
+        top.append(f"(dollar amounts in {unit} unless noted)")
+    labelled = [bool(str(r[0] or "").strip()) for r in rows[:n_head]]
+    first = labelled.index(False) if False in labelled else n_head
+    lines = [row_text(r) for r in rows[:n_head]]
+    top += lines[:first]                    # a title inside the table; repeated in every part
+    header = [t for t, has_label in zip(lines, labelled) if not has_label]
+
+    parts: list[str] = []
+    # Lines of the current part, below its header. "Current assets:" is a row label, not a header.
+    body = [t for t, has_label in zip(lines[first:], labelled[first:]) if has_label]
+    part_header, waiting = header, []       # waiting: a new header whose first row has not come yet
+
+    def close() -> None:
+        if body:
+            parts.append("\n".join(top + part_header + body))
+            body.clear()
+
     for r in rows[n_head:]:
         line = row_text(r)
-        if body and est_tokens("\n".join(head + body + [line])) > budget:
-            parts.append("\n".join(head + body))
-            body = []
+        if is_header_row(r):
+            waiting.append(line)
+            continue
+        if waiting:
+            header = waiting
+        if body and est_tokens("\n".join(top + part_header + body + waiting + [line])) > budget:
+            close()
+        if not body:
+            part_header = header
+        else:
+            body.extend(waiting)
+        waiting = []
         body.append(line)
-    if body or not parts:
-        parts.append("\n".join(head + body))
-    return parts
+    close()
+    return parts or ["\n".join(top + header + waiting)]
+
+
+def duplicate_tables(records: list[dict]) -> set[str]:
+    """The parser sometimes extracts one table twice. Return the block ids of the worse copies:
+    the copy with more numbers that have no heading above them is dropped."""
+    def info(r: dict) -> tuple[Counter, float]:
+        numbers, under, total, heads = Counter(), 0, 0, set()
+        fresh = True
+        for row in r["table"]["raw_cells"]:
+            if is_header_row(row):
+                if fresh:
+                    heads = set()
+                fresh = False
+                heads |= {i for i, c in enumerate(row) if str(c or "").strip()}
+                continue
+            fresh = True
+            for i, c in enumerate(row[1:], 1):
+                if re.search(r"\d", str(c or "")):
+                    numbers[re.sub(r"[^\d.]", "", str(c))] += 1
+                    total += 1
+                    under += i in heads
+        return numbers, under / total if total else 0.0
+
+    tables = [(r, *info(r)) for r in records if r["table"] and r["table"].get("raw_cells")]
+    drop: set[str] = set()
+    for i, (a, na, qa) in enumerate(tables):
+        for b, nb, qb in tables[i + 1:]:
+            small = min(sum(na.values()), sum(nb.values()))
+            if a["page"] == b["page"] and small >= 6 and sum((na & nb).values()) >= 0.9 * small:
+                drop.add(a["block_id"] if qb > qa else b["block_id"])
+    return drop
 
 
 def chunk_records(records: list[dict], cfg: dict, footer: re.Pattern = NEVER,
@@ -141,7 +210,10 @@ def chunk_records(records: list[dict], cfg: dict, footer: re.Pattern = NEVER,
             emit("text", "\n".join(t for _, t in buf), [b for b, _ in buf])
             buf.clear()
 
+    copies = duplicate_tables(records)
     for r in records:
+        if r["block_id"] in copies:
+            continue
         raw = (r["text"] or "").strip()
         if r["table"] is None and raw and "\n" not in raw and len(raw) <= 80 and footer.search(raw):
             continue                                        # page footer
@@ -154,7 +226,7 @@ def chunk_records(records: list[dict], cfg: dict, footer: re.Pattern = NEVER,
 
         if r["table"] and r["table"].get("raw_cells"):
             flush()
-            parts = table_parts(r["table"], caption, max_t)
+            parts = table_parts(r["table"], caption, max_t, footer)
             for i, p in enumerate(parts, 1):
                 emit("table", p, [r], i, len(parts))
             continue

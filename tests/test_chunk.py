@@ -67,3 +67,37 @@ def test_recursive_baseline_keeps_the_page():
     chunks = recursive_chunks(rec(1, "x"), [(1, "word " * 60), (2, "Net sales rose.")], cfg)
     assert len(chunks) > 2 and chunks[-1]["page"] == 2 and chunks[-1]["text"] == "Net sales rose."
     assert all(len(c["text"]) <= 100 for c in chunks)
+
+
+def test_stacked_years_keep_their_own_header():
+    """Regression: 2024 rows were once repeated under the 2025 heading."""
+    cells = []
+    for y in (2025, 2024, 2023):
+        cells += [["", str(y), ""], ["", "Americas", "Europe"]]
+        cells += [[f"Line {k}", f"{y - 2000},{k}01", f"{y - 2000},{k}02"] for k in range(6)]
+    table = {"raw_cells": cells, "row_kinds": ["header"] * 2 + ["money"] * 22, "scale": {"money": 1e6}}
+    parts = [c["text"] for c in chunk_records([rec(1, "", "Table", table=table)], {"max_tokens": 90, "min_tokens": 10})]
+    assert len(parts) > 2
+    for text in parts:
+        year = None
+        for line in text.splitlines():
+            if line.startswith(" | 20"):
+                year = line.split("|")[1].strip()
+            elif line.startswith("Line"):
+                assert line.split("|")[1].strip().startswith(year[2:] + ","), line
+    assert sum(t.count("Line ") for t in parts) == 18
+
+
+def test_copy_of_a_table_is_dropped_and_the_aligned_one_kept():
+    good = {"raw_cells": [["", "2025", "2024"]] + [[f"R{i}", f"{i}1,000", f"{i}2,000"] for i in range(1, 5)]}
+    bad = {"raw_cells": [["", "2025", "2024", ""]] + [[f"R{i}", f"{i}1,000", "", f"{i}2,000"] for i in range(1, 5)]}
+    chunks = chunk_records([rec(1, "", "Table", table=bad), rec(2, "", "Table", table=good)], {"max_tokens": 300, "min_tokens": 10})
+    assert [c["sources"][0]["block_id"] for c in chunks] == ["p0025_b002"]
+
+
+def test_row_labels_are_not_repeated_as_headers():
+    table = {"raw_cells": [["", "2025", "2024"], ["Current assets:", "", ""]] + [[f"R{i}", f"{i}1,000", f"{i}2,000"] for i in range(12)],
+             "row_kinds": ["header"] * 2 + ["money"] * 12}
+    parts = [c["text"] for c in chunk_records([rec(1, "", "Table", table=table)], CFG)]
+    assert len(parts) > 1 and "Current assets:" in parts[0]
+    assert all("2025 | 2024" in p for p in parts) and all("Current assets:" not in p for p in parts[1:])
