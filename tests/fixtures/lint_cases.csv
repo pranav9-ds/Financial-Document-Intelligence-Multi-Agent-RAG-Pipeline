@@ -1,0 +1,67 @@
+text,expected,kind
+"Net sales were $416,161 million in 2025.",416161e6,printed form
+"Share repurchases totaled $89.3 billion.",89.3e9,printed form
+"Diluted earnings per share were $7.46.",7.46,printed form
+"Diluted earnings per share were $ 7.46.",7.46,printed form (space)
+"The effective tax rate was 15.6%.",15.6,printed form
+"The effective tax rate was 15.6 %.",15.6,percent with space
+"Other income/(expense), net was -$321 million.",-321e6,printed form (negative)
+"Other income/(expense), net was $(321) million.",-321e6,accounting negative
+"The balance was ($1,200).",-1200,accounting negative (Lab 18)
+"Other income/(expense), net was (565) million.",-565e6,accounting negative
+"The Company repurchased 402 million shares.",402e6,printed form (shares)
+"As of September 27, 2025, the Company had approximately 166,000 full-time equivalent employees.",166000,count + date trap
+"There were 22,429 shareholders of record as of October 17, 2025.",22429,count + date trap
+"The quarterly cash dividend was $0.26 per share.",0.26,per share
+"Europe net sales were $111,032 million in 2025 and $101,328 million in 2024.",111032e6;101328e6,two numbers + years
+"Gross margin percentage was 46.9% in 2025.",46.9,percent
+"Revenue grew 6% compared to 2024.",6,percent + year
+"The weighted-average interest rate on commercial paper was 4.19%.",4.19,percent
+"Total term debt principal was $91,281 million.",91281e6,printed form
+"Unrecognized compensation cost of $21.8 billion is expected to be recognized over a weighted-average period of 2.4 years.",21.8e9;2.4,two numbers
+"See Part II, Item 8 of this Form 10-K.",,item + form trap
+"As described in Note 12, the Company recognizes revenue.",,note trap
+"Refer to Item 1A, Risk Factors.",,item trap
+"The Company filed a Form 8-K.",,form trap
+"Results for Q4 and FY2025 are discussed below.",,period labels
+"In fiscal 2025, net sales increased.",,bare year
+"Net income was $112,010 million (page 32).",112010e6,page trap
+"This is shown on page 41 of the filing.",,page trap (Lab 18)
+"See pages 25 and 50.",,page list
+"See pp. 25-27.",,page range
+"The fiscal year ended September 27, 2025.",,date trap
+"The fiscal year ended Sept. 28, 2024.",,abbreviated date
+"As of 2025-09-27, cash and cash equivalents were $35,934 million.",35934e6,ISO date
+"Executive officers adopted Rule 10b5-1 trading plans.",,rule code
+"Section 16(a) beneficial ownership reports were filed on time.",,section trap
+"The 2022 Employee Stock Plan provides for RSU grants.",,year in a name
+"Revenue was $1.2bn.",1.2e9,bn (Lab 18)
+"The comparable traded at an EV/EBITDA of 14.2x.",14.2,multiple (Lab 18)
+"Revenue grew 4× since founding in 2019.",4,multiple sign (Lab 18 open question)
+"The Company's 1.375% Notes due 2029 remain outstanding.",1.375,coupon + year
+"Net sales of $391.0 billion were reported.",391.0e9,billion
+"The aggregate market value held by non-affiliates was approximately $2.6 trillion.",2.6e12,trillion
+"Share-based compensation expense was $12.9 billion, up from $11.7 billion.",12.9e9;11.7e9,two numbers
+"There were 14,840,390,000 shares of common stock outstanding.",14840390000,big count
+"Products gross margin percentage decreased 0.6 percentage points.",0.6,percentage points
+"Services net sales increased 14 percent.",14,percent word
+"iPhone 16 net sales were strong.",,product name trap
+"Over the next 12 months, the Company expects to pay these obligations.",12,duration
+"Other income/(expense), net decreased by $(565) million.",-565e6,accounting negative
+"Net sales in Greater China decreased 8% year over year.",8,percent
+"Fiscal 2025 had 52 weeks.",52,count + year
+"Cash dividends of $1.02 per share were declared during the year.",1.02,per share
+"Operating income in Japan was $13,955 million.",13955e6,printed form
+"As of December 31, 2025, no shares were pledged.",,date trap
+"Q2 2025 revenue was discussed.",,period + year
+"Results from 2023 to 2025 are shown.",,year range
+"Awards vest over a 2.4-year period.",2.4,hyphenated unit
+"The Company has a 5-year credit facility.",5,hyphenated unit
+"Products net sales (1) increased.",,footnote marker
+"Net sales decreased by $4.2 billion, or 3%, compared to 2024.",4.2e9;3,two numbers + year
+"Approximately 58% of net sales came from outside the United States.",58,percent
+"Other income/(expense), net was −$1,045 million.",-1045e6,unicode minus
+"Gross margin was about (46.9%) of net sales.",46.9,percent in parentheses (not negative)
+"Operating margin changed by (2.5)%.",-2.5,accounting negative percent
+"Capital expenditures were between $1 billion and $2 billion.",1e9;2e9,two numbers
+"The Company had 166 thousand employees.",166e3,thousand
