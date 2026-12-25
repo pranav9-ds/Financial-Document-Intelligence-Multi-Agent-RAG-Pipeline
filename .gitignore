@@ -25,3 +25,4 @@ data/embed_cache/
 data/llm_cache/
 data/index/
 logs/
+data/facts/
