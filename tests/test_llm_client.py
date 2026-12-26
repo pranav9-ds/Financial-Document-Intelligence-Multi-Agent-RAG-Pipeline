@@ -167,3 +167,19 @@ def test_budget_cap_stops_the_call(gemini, monkeypatch):
     with pytest.raises(llm.BudgetExceeded):
         llm.structured(Out, MSG, MODEL)
     assert gemini.seen == []
+
+
+def test_the_answer_schema_and_a_regeneration_reach_gemini(gemini, monkeypatch):
+    """The real schema and the two-turn regenerate message go through the real libraries."""
+    from src.qa import prompts
+    from src.qa.schemas import Answer
+    good = {"claims": [{"text": "Net sales were $5 million.", "chunk_ids": [],
+                        "numbers": [{"value": 5e6, "fact_id": "f1", "chunk_id": None}]}], "abstained": False}
+    monkeypatch.setattr(gemini, "reply", good)
+    first = prompts.answer_messages("Net sales?", "AAPL", [2025], [], [])
+    out = llm.structured(Answer, prompts.regenerate_messages(first, "{}", [{"text": "x", "problems": ["y"]}]), MODEL)
+    assert out.claims[0].numbers[0].fact_id == "f1"
+    body = gemini.seen[0][1]
+    assert [c["role"] for c in body["contents"]] == ["user", "model", "user"]
+    assert "10-K" in json.dumps(body["systemInstruction"])
+    assert "anyOf" not in json.dumps(body["generationConfig"]["responseSchema"])     # Gemini has no unions

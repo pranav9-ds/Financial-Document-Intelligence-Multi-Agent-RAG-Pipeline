@@ -172,6 +172,7 @@ class _LazyInstructor:
         kw.setdefault("max_tokens", 1024)          # Anthropic requires it
         if PROVIDER == "google":
             kw.setdefault("max_retries", 1)        # one paid call per ledger row, no hidden retries
+            kw["messages"] = [{**m, "role": "model"} if m["role"] == "assistant" else m for m in kw["messages"]]
             if P["llm"].get("thinking_level"):
                 from google.genai import types
                 kw["thinking_config"] = types.ThinkingConfig(thinking_level=P["llm"]["thinking_level"])
