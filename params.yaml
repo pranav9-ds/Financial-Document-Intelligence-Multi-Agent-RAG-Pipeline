@@ -116,3 +116,7 @@ llm:
 
 budget:
   usd_cap_total: 5.0
+qa:
+  picker:
+    min_score: 6.8099
+    max_metrics: 1

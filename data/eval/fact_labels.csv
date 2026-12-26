@@ -1,0 +1,72 @@
+﻿qid,half,category,years,question,answer,needed_facts,ok_extra,label_source,fact_printed,note
+q01,tune,numeric_lookup,2025,How many full-time equivalent employees did Apple have at the end of fiscal 2025?,"About 166,000",none,,draft,,text only (no XBRL fact)
+q02,test,numeric_lookup,2025,How many shareholders of record did Apple have in October 2025?,"22,429 as of October 17, 2025",none,,draft,,text only
+q03,tune,numeric_lookup,2025,What was Apple's quarterly cash dividend per share at the end of fiscal 2025?,$0.26 per share,none,dividends_declared_per_share|2025|,draft,,"quarterly $0.26 is not in the vocab; the annual dividends_declared_per_share fact would be the wrong answer, so it is only an allowed extra"
+q04,test,numeric_lookup,2025,How much did Apple spend buying back its own stock in fiscal 2025?,$89.3 billion,stock_repurchased_value|2025|,,FROM_PDF,$89.3 billion,
+q05,tune,numeric_lookup,2025,How many shares did Apple repurchase during fiscal 2025?,402 million shares,stock_repurchased_shares|2025|,,FROM_PDF,402 million,
+q06,test,numeric_lookup,2025,How much commercial paper did Apple have outstanding at the end of fiscal 2025?,$8.0 billion,commercial_paper|2025|,,draft,"$7,979 million","the fact without a member is $7,979 million; the answer's $8.0 billion is its rounding"
+q07,tune,numeric_lookup,2025,"What was the average interest rate on Apple's commercial paper as of September 27, 2025?",4.19%,commercial_paper_rate|2025|,,FROM_PDF,4.19%,
+q08,test,numeric_lookup,2025,What was the total principal of Apple's outstanding fixed-rate notes at the end of fiscal 2025?,$91.3 billion,notes_principal|2025|,,FROM_PDF,"$91,281 million",
+q09,tune,numeric_lookup,2025,How large were Apple's manufacturing purchase obligations at the end of fiscal 2025?,$56.2 billion,none,,draft,,text only
+q10,test,numeric_lookup,2025,What was Apple's effective tax rate for fiscal 2025?,15.6%,effective_tax_rate|2025|,,FROM_PDF,15.6%,
+q11,tune,numeric_lookup,2025,"What was the total amount of Apple's gross unrecognized tax benefits as of September 27, 2025?",$23.2 billion,unrecognized_tax_benefits|2025|,,FROM_PDF,"$23,242 million",
+q12,test,numeric_lookup,2025,How much stock compensation cost for outstanding RSUs had not yet been recognized at the end of fiscal 2025?,"$21.8 billion, over a weighted average of 2.5 years",rsu_unrecognized_cost|2025|,,FROM_PDF,$21.8 billion,the 2.5-year period in the answer is text only
+q13,tune,numeric_lookup,2025,What maximum one-day foreign currency loss did Apple's value-at-risk model estimate for fiscal 2025?,"$590 million, with 95% confidence",none,,draft,,text only
+q14,test,numeric_lookup,2025,What share of Apple's trade receivables came from cellular network carriers at the end of fiscal 2025?,34%,none,,draft,,"in XBRL as ConcentrationRiskPercentage1 (CellularNetworkCarriers member), not in vocab"
+q15,tune,numeric_lookup,2025,How much did Apple earn before tax outside the U.S. in fiscal 2025?,$82.0 billion,foreign_pretax_income|2025|,,FROM_PDF,$82.0 billion,
+q16,test,numeric_lookup,2025,"What was the total of Apple's cash, cash equivalents and marketable securities at the end of fiscal 2025?",$132.4 billion,cash_and_securities|2025|,,FROM_PDF,"$132,420 million",
+q17,tune,table_lookup,2025,What were Apple's net sales in Europe in fiscal 2025?,"$111,032 million",revenue|2025|Europe,,FROM_PDF,"$111,032 million",
+q18,test,table_lookup,2025,What were iPad net sales in fiscal 2025?,"$28,023 million",revenue|2025|iPad,,FROM_PDF,"$28,023 million",
+q19,tune,table_lookup,2025,What was the gross margin percentage for Services in fiscal 2025?,75.4%,none,revenue|2025|Services,draft,,75.4% is a ratio printed in text; Services gross profit is not tagged in XBRL; Services revenue is an allowed extra
+q20,test,table_lookup,2025,How much did Apple spend on research and development in fiscal 2025?,"$34,550 million",rd_expense|2025|,,FROM_PDF,"$34,550 million",
+q21,tune,table_lookup,2025,What were Apple's diluted earnings per share for fiscal 2025?,$7.46,eps_diluted|2025|,,FROM_PDF,$7.46,
+q22,test,table_lookup,2025,What was the value of Apple's inventories at the end of fiscal 2025?,"$5,718 million",inventories|2025|,,FROM_PDF,"$5,718 million",
+q23,tune,table_lookup,2025,How much cash did Apple generate from operating activities in fiscal 2025?,"$111,482 million",operating_cash_flow|2025|,,FROM_PDF,"$111,482 million",
+q24,test,table_lookup,2025,"How much did Apple pay for property, plant and equipment in fiscal 2025?","$12,715 million",capital_expenditure|2025|,,FROM_PDF,"$12,715 million",
+q25,tune,table_lookup,2025,What was operating income for the Japan segment in fiscal 2025?,"$13,955 million",operating_income|2025|Japan,,FROM_PDF,"$13,955 million",
+q26,test,table_lookup,2025,What was the value of Apple's long-lived assets in the United States at the end of fiscal 2025?,"$40,274 million",long_lived_assets|2025|United States,,FROM_PDF,"$40,274 million",
+q27,tune,table_lookup,2025,What valuation allowance did Apple record against its deferred tax assets in fiscal 2025?,"$10,966 million",tax_valuation_allowance|2025|,,FROM_PDF,"$10,966 million",
+q28,test,table_lookup,2025,What was Apple's total shareholders' equity at the end of fiscal 2025?,"$73,733 million",shareholders_equity|2025|,,FROM_PDF,"$73,733 million",
+q29,tune,table_lookup,2025,What would $100 invested in Apple stock in September 2020 have been worth in September 2025?,$234,none,,draft,,text only (stock performance graph)
+q30,test,table_lookup,2025,What was the fair value of Apple's corporate debt securities at the end of fiscal 2025?,"$46,560 million",none,,draft,,"in XBRL as AvailableForSaleSecuritiesDebtSecurities with dims, not in vocab"
+q31,tune,explanation,2025,Why did Services net sales grow in fiscal 2025?,"Mainly higher sales from advertising, the App Store and cloud services",none,revenue|2025|Services,draft,,
+q32,test,explanation,2025,"Why did sales of Wearables, Home and Accessories fall in fiscal 2025?",Lower net sales of Accessories and Wearables,none,"revenue|2025|Wearables, Home and Accessories",draft,,
+q33,tune,explanation,2025,Why was Apple's 2025 effective tax rate below the statutory federal rate?,"Mainly a lower tax rate on foreign earnings, the R&D credit and share-based compensation tax benefits",none,effective_tax_rate|2025|; statutory_tax_rate|2025|,draft,,
+q34,test,explanation,2025,What drove the growth in R&D expense in fiscal 2025?,Headcount-related expenses and infrastructure-related costs,none,rd_expense|2025|,draft,,
+q35,tune,explanation,2025,Who is responsible for managing cybersecurity risk at Apple?,"Management, led by the Head of Corporate Information Security, with oversight by the Audit Committee",none,,draft,,
+q36,test,explanation,2025,What did the California court decide against Apple in April 2025 in the Epic Games case?,It found Apple in violation of the 2021 Injunction and barred fees on purchases made outside an app,none,,draft,,
+q37,tune,explanation,2025,How large was the European Commission's fine against Apple under the Digital Markets Act?,"EUR 500 million, on April 23, 2025",none,,draft,,
+q38,test,explanation,2025,What does the Department of Justice lawsuit accuse Apple of?,Monopolizing or attempting to monopolize the smartphone markets,none,,draft,,
+q39,tune,explanation,2025,Who audits Apple and since when?,"Ernst & Young LLP, since 2009",none,,draft,,
+q40,test,explanation,2025,Which products did Apple announce in the fourth quarter of fiscal 2025?,"iPhone 17 family, iPhone Air, Apple Watch Series 11, SE 3 and Ultra 3, AirPods Pro 3",none,,draft,,
+q41,tune,definition,2025,Which countries belong to the Rest of Asia Pacific segment?,"Australia, New Zealand and Asian countries not in the other segments",none,,draft,,
+q42,test,definition,2025,When does Apple's fiscal year end?,The last Saturday of September,none,,draft,,
+q43,tune,definition,2025,What does Apple count as cash equivalents?,Highly liquid investments with maturities of three months or less at purchase,none,,draft,,
+q44,test,definition,2025,Which accounting method does Apple use to measure its inventories?,"First-in, first-out",none,,draft,,
+q45,tune,definition,2025,Who is Apple's chief operating decision maker for segment reporting?,The CEO,none,,draft,,
+q46,test,definition,2025,Over how many years do Apple's RSUs generally vest?,Four years,none,,draft,,
+q47,tune,definition,2025,When does Apple recognize revenue on most product sales?,When products are shipped,none,,draft,,
+q48,tune,risk_factor,2025,What risk does Apple face from having its products made by outsourcing partners outside the U.S.?,"Most manufacturing is done by partners in a few countries, so disruption or trade measures could hurt operations",none,,draft,,
+q49,test,risk_factor,2025,How could earthquakes and other natural disasters affect Apple?,"Key sites and suppliers are in areas prone to disasters, which could disrupt operations",none,,draft,,
+q50,tune,risk_factor,2025,How does a stronger U.S. dollar affect Apple's results?,It lowers net sales and gross margins when expressed in dollars,none,,draft,,
+q51,test,risk_factor,2025,What is the risk in Apple buying some components from only one supplier?,"Shortages, price swings and supply that may not be available on time",none,,draft,,
+q52,tune,numeric_lookup,2024,How many full-time equivalent employees did Apple have at the end of fiscal 2024?,"About 164,000",none,,draft,,text only (no XBRL fact)
+q53,tune,explanation,2024,What one-time tax charge did Apple record in fiscal 2024 and why?,"$10.2 billion, net, because of the European State Aid Decision",none,,draft,,"$10.2B is in XBRL as CurrentIncomeTaxExpenseBenefit with a State Aid member, not in vocab"
+q54,tune,table_lookup,2024,What were iPhone net sales in fiscal 2024?,"$201,183 million",revenue|2024|iPhone,,FROM_PDF,"$201,183 million",
+q55,test,numeric_lookup,2024,What was Apple's total deferred revenue at the end of fiscal 2024?,$12.8 billion,deferred_revenue|2024|,,FROM_PDF,$12.8 billion,
+q56,test,explanation,2024,How did iPhone sales change in fiscal 2024 compared to 2023?,They were relatively flat,none,revenue|2024|iPhone,draft,,
+q57,tune,numeric_lookup,2024,How much did Apple spend on share repurchases in fiscal 2024?,$95.0 billion,stock_repurchased_value|2024|,,FROM_PDF,$95.0 billion,
+q58,test,numeric_lookup,2024,How much did Apple owe Ireland under the State Aid Decision at the end of fiscal 2024?,"EUR 14.2 billion, or $15.8 billion",none,,draft,,"$15.8B is in XBRL under a State Aid member, not in vocab"
+q59,test,table_lookup,2024,What was Apple's net income in fiscal 2024?,"$93,736 million",net_income|2024|,,FROM_PDF,"$93,736 million",
+q60,tune,numeric_lookup,2024,How many shareholders of record did Apple have in October 2024?,"23,301 as of October 18, 2024",none,,draft,,text only
+q61,tune,cross_year,2024 2025,How did Apple's number of employees change from fiscal 2024 to fiscal 2025?,"From about 164,000 to about 166,000",none,,draft,,"text only, both years"
+q62,test,cross_year,2024 2025,Did the number of Apple shareholders of record go up or down between the 2024 and 2025 filings?,"Down, from 23,301 to 22,429",none,,draft,,"text only, both years"
+q63,tune,cross_year,2024 2025,How did Apple's manufacturing purchase obligations change between fiscal 2024 and 2025?,Up from $53.0 billion to $56.2 billion,none,,draft,,"text only, both years"
+q64,test,cross_year,2024 2025,How did the principal of Apple's outstanding notes change between fiscal 2024 and 2025?,Down from $97.3 billion to $91.3 billion,notes_principal|2024|; notes_principal|2025|,,FROM_PDF (2025) + draft (2024),"$97,341 million; $91,281 million",2025 value is in FROM_PDF; 2024 drafted
+q65,tune,cross_year,2024 2025,How did unrecognized RSU compensation cost change between fiscal 2024 and 2025?,Up from $19.4 billion to $21.8 billion,rsu_unrecognized_cost|2024|; rsu_unrecognized_cost|2025|,,FROM_PDF,$19.4 billion; $21.8 billion,
+q66,test,cross_year,2024 2025,How did Apple's leases-related fixed payment obligations change between fiscal 2024 and 2025?,Up from $15.6 billion to $16.8 billion,none,,draft,,"text only, both years"
+q67,tune,not_in_filing,2025,How many iPhones did Apple sell in fiscal 2025?,"Not disclosed. Apple reports iPhone revenue, not units",none,revenue|2025|iPhone,draft,,
+q68,test,not_in_filing,2025,What was Tim Cook's total compensation in fiscal 2025?,Not disclosed. The filing refers to the 2026 Proxy Statement,none,,draft,,
+q69,tune,not_in_filing,2025,What revenue does Apple forecast for fiscal 2026?,Not disclosed. No forecast is given,none,revenue|2025|,draft,,
+q70,test,not_in_filing,2025,How much revenue did the App Store generate in fiscal 2025?,Not disclosed. Only total Services revenue is given,none,revenue|2025|Services,draft,,
+q71,tune,not_in_filing,2025,How many Apple retail stores were open at the end of fiscal 2025?,Not disclosed. No store count is given,none,,draft,,
