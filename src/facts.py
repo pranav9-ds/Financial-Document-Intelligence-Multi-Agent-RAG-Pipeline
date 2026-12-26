@@ -159,6 +159,17 @@ class FactStore:
         q = "SELECT DISTINCT member FROM facts WHERE metric=? AND ticker=? AND fiscal_year=? AND member IS NOT NULL ORDER BY 1"
         return [r[0] for r in self.con.execute(q, [metric, ticker, year]).fetchall()]
 
+    def get(self, fact_id: str) -> dict | None:
+        """One fact by its id, with its citation: the record behind a number in an answer."""
+        cur = self.con.execute(
+            "SELECT * EXCLUDE (period_start, period_end), period_start::VARCHAR AS period_start, "
+            "period_end::VARCHAR AS period_end FROM facts WHERE fact_id = ?", [fact_id])
+        row = cur.fetchone()
+        if row is None:
+            return None
+        f = dict(zip([d[0] for d in cur.description], row))
+        return {**f, "citation": json.loads(f["citation"])}
+
     def lookup(self, metric: str, ticker: str, year: int, member: str | None = None) -> dict | None:
         """The value from that year's own filing if there is one, in its most exact form.
         `restated` is set when a later filing reports a different number for the same year."""
