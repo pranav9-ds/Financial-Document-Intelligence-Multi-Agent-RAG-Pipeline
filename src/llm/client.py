@@ -4,6 +4,9 @@ Every model and embedding call in your pipeline goes through this module.
 Modes: replay (cache only, offline), record (call, then cache), live (call only).
 LANTERN_LLM_MODE overrides llm.mode in params.yaml. The code below is the slides' code,
 assembled in dependency order (part 1, part 3, part 2, part 4), plus a small adapter at the end.
+
+Changed for this project: embeddings are computed in batches; a Gemini branch in the adapter
+(provider: google); the output limit comes from llm.max_tokens; cache files are always UTF-8.
 """
 import hashlib, json, os, yaml
 from pathlib import Path
@@ -54,21 +57,23 @@ def ledger(model, tin, tout, stage):      # after a live call
 def structured(response_model, messages, model,
                stage="build", **kw):
     schema = response_model.model_json_schema()
-    key = cache_key(PROVIDER, model, messages,
+    kw.setdefault("max_tokens", P["llm"].get("max_tokens", 1024))   # part of the cache key
+    level = P["llm"].get("thinking_level") if PROVIDER == "google" else None
+    key = cache_key(PROVIDER, f"{model}@{level}" if level else model, messages,   # new level, new answer
                     schema=schema, **kw)
     f = CACHE / f"{key}.json"
     if f.exists():                          # hit
         return response_model.model_validate_json(
-            f.read_text())
+            f.read_text(encoding="utf-8"))
     if MODE == "replay":
         raise RuntimeError(f"cache miss {key}")
     # budget_check and ledger are defined in part 3
-    budget_check(model, len(json.dumps(messages)) // 4)
+    budget_check(model, len(json.dumps(messages)) // 4, kw["max_tokens"])
     out, raw = INSTR.create_with_completion(
         response_model=response_model, model=model,
         messages=messages, **kw)
     if MODE == "record":          # cache before ledger,
-        f.write_text(out.model_dump_json())  # so no re-pay
+        f.write_text(out.model_dump_json(), encoding="utf-8")  # so no re-pay
     u = raw.usage                 # names vary by provider
     ledger(model, u.prompt_tokens,
            u.completion_tokens, stage)
@@ -101,10 +106,42 @@ def embed(texts, model, compute, batch=64):
 # and normalizes token-usage field names so the code above stays provider-agnostic.
 # Live and record modes need: pip install instructor openai   (or anthropic)
 # plus OPENAI_API_KEY / ANTHROPIC_API_KEY in your environment. Replay needs neither.
+# Gemini (added): pip install "instructor[google-genai]" and set GOOGLE_API_KEY.
+import time
 from types import SimpleNamespace as _NS
+
+BUSY = (429, 503, 504)                            # rate limit, overloaded, gave up on the reply
+
+def _http_code(e):
+    """The HTTP status behind an error, also when instructor has wrapped it."""
+    while e is not None:
+        if isinstance(getattr(e, "code", None), int):
+            return e.code
+        e = e.__cause__ or e.__context__
+    return None
+
+def _busy(e):
+    """The status code, or 'timeout', if waiting and trying again can help, else None."""
+    if _http_code(e) in BUSY:
+        return str(_http_code(e))
+    while e is not None:
+        if "Timeout" in type(e).__name__:
+            return "timeout"
+        e = e.__cause__ or e.__context__
+    return None
+
+def _tokens(raw):
+    """(input, output) tokens. Gemini reports thinking tokens separately but bills them as output."""
+    g = getattr(raw, "usage_metadata", None)
+    if g is not None:
+        return g.prompt_token_count or 0, (g.candidates_token_count or 0) + (g.thoughts_token_count or 0)
+    u = getattr(raw, "usage", None)
+    return (getattr(u, "prompt_tokens", None) or getattr(u, "input_tokens", 0) or 0,
+            getattr(u, "completion_tokens", None) or getattr(u, "output_tokens", 0) or 0)
 
 class _LazyInstructor:
     _client = None
+    _last = None                                  # when the last call started
     def _connect(self):
         if self._client is None:
             import instructor
@@ -114,15 +151,43 @@ class _LazyInstructor:
             elif PROVIDER == "anthropic":
                 from anthropic import Anthropic
                 self._client = instructor.from_anthropic(Anthropic())
+            elif PROVIDER == "google":
+                from google import genai
+                key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY")
+                if not key:
+                    raise RuntimeError("set GOOGLE_API_KEY (record and live modes need it; replay does not)")
+                self._client = instructor.from_genai(genai.Client(
+                    api_key=key, http_options={"timeout": 1000 * P["llm"].get("request_timeout_seconds", 90)}),
+                    mode=instructor.Mode.JSON)
             else:
                 raise ValueError(f"unsupported provider {PROVIDER!r}")
         return self._client
+    def _pace(self):
+        """Leave llm.min_seconds_between_calls between calls (free-tier rate limits)."""
+        gap = P["llm"].get("min_seconds_between_calls", 0)
+        if self._last is not None:
+            time.sleep(max(0.0, self._last + gap - time.monotonic()))
+        self._last = time.monotonic()
     def create_with_completion(self, **kw):
         kw.setdefault("max_tokens", 1024)          # Anthropic requires it
-        out, raw = self._connect().create_with_completion(**kw)
-        u = getattr(raw, "usage", None)
-        tin = getattr(u, "prompt_tokens", None) or getattr(u, "input_tokens", 0) or 0
-        tout = getattr(u, "completion_tokens", None) or getattr(u, "output_tokens", 0) or 0
+        if PROVIDER == "google":
+            kw.setdefault("max_retries", 1)        # one paid call per ledger row, no hidden retries
+            if P["llm"].get("thinking_level"):
+                from google.genai import types
+                kw["thinking_config"] = types.ThinkingConfig(thinking_level=P["llm"]["thinking_level"])
+        client, waits = self._connect(), list(P["llm"].get("busy_wait_seconds", []))
+        while True:
+            self._pace()
+            try:
+                out, raw = client.create_with_completion(**kw)
+                break
+            except Exception as e:
+                if not _busy(e) or not waits:
+                    raise
+                wait = waits.pop(0)
+                print(f"[WARN] {_busy(e)} from {PROVIDER}; waiting {wait}s, then trying again", flush=True)
+                time.sleep(wait)
+        tin, tout = _tokens(raw)
         return out, _NS(usage=_NS(prompt_tokens=tin, completion_tokens=tout))
 
 INSTR = _LazyInstructor()

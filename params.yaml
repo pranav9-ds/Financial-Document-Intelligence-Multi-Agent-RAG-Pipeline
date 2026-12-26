@@ -108,15 +108,24 @@ chunk:
 
 llm:
   mode: record                 # replay = cache only, offline
-  provider: openai
-  models: {}                   # chosen when we build the answering service
+  provider: google
+  models:
+    large: gemini-3.6-flash    # writes the answers; 3.8-flash gave 504 on every free-tier try (2026-12-26)
+  thinking_level: low          # Gemini only: low, medium or high
+  max_tokens: 8192             # includes Gemini thinking tokens
+  min_seconds_between_calls: 7 # pacing for the free tier; check aistudio.google.com/rate-limit
+  request_timeout_seconds: 90  # stop waiting for one reply after this long
+  busy_wait_seconds: [30, 60]  # waits after a 429, 503, 504 or timeout before giving up
   embed:
     open: BAAI/bge-small-en-v1.5
-  prices: {}                   # USD per 1M tokens [in, out]
+  prices:                      # USD per 1M tokens [in, out]
+    # Paid-tier price from 2027-01-01 (page dated 2026-10-19). The free tier charges nothing;
+    # the ledger records what the calls would cost.
+    gemini-3.6-flash: [1.50, 7.50]
 
 budget:
   usd_cap_total: 5.0
 qa:
   picker:
-    min_score: 6.8099
+    min_score: 6.8099   # chosen on the tune half of data/eval/fact_labels.csv (reports/fact_picker.md)
     max_metrics: 1
